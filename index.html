@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الاتزان الكيميائي - رحلة في عالم التفاعلات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ================================
+   متغيّرات الألوان والإعدادات الأساسية
+   ================================ */
+:root{
+  --green:#00897B;        /* أخضر زمردي - رئيسي */
+  --green-dark:#00695C;
+  --green-light:#4DB6AC;
+  --orange:#E64A19;       /* برتقالي محروق */
+  --orange-light:#FF7043;
+  --blue:#1976D2;         /* أزرق سماوي */
+  --blue-light:#42A5F5;
+  --bg-1:#0f2027;
+  --bg-2:#203a43;
+  --bg-3:#2c5364;
+  --white:#ffffff;
+  --gray-50:#f8fafc;
+  --gray-100:#f1f5f9;
+  --gray-200:#e2e8f0;
+  --gray-400:#94a3b8;
+  --gray-600:#475569;
+  --gray-800:#1e293b;
+  --gold:#FFC107;
+  --gold-dark:#FF8F00;
+  --success:#22c55e;
+  --error:#ef4444;
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.08);
+  --shadow-md:0 8px 24px rgba(0,0,0,0.12);
+  --shadow-lg:0 20px 50px rgba(0,0,0,0.18);
+  --radius:16px;
+  --radius-lg:24px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;}
+body{
+  font-family:'Cairo','Tajawal',sans-serif;
+  background:linear-gradient(135deg,#e0f2f1 0%,#e3f2fd 50%,#fff3e0 100%);
+  color:var(--gray-800);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+input{font-family:inherit;outline:none}
+
+/* ================================
+   الشاشات الرئيسية
+   ================================ */
+.screen{
+  display:none;
+  min-height:100vh;
+  padding:20px;
+  animation:fadeIn .6s ease;
+}
+.screen.active{display:block}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes bounceIn{
+  0%{transform:scale(0.5);opacity:0}
+  60%{transform:scale(1.1);opacity:1}
+  100%{transform:scale(1)}
+}
+@keyframes slideDown{
+  from{opacity:0;transform:translateY(-30px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-8px)}
+  75%{transform:translateX(8px)}
+}
+@keyframes shine{
+  0%{background-position:-200% center}
+  100%{background-position:200% center}
+}
+
+/* ================================
+   شاشة الترحيب
+   ================================ */
+#welcomeScreen{
+  background:
+    radial-gradient(circle at 20% 30%, rgba(0,137,123,0.4) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(230,74,25,0.3) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(25,118,210,0.3) 0%, transparent 70%),
+    linear-gradient(135deg,#0f2027 0%,#203a43 50%,#2c5364 100%);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+#welcomeScreen.active{display:flex}
+
+/* فقاعات متحرّكة في الخلفية */
+.bubble{
+  position:absolute;
+  border-radius:50%;
+  background:rgba(255,255,255,0.08);
+  animation:floatBubble 15s infinite ease-in-out;
+  pointer-events:none;
+}
+@keyframes floatBubble{
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(30px,-50px) scale(1.1)}
+  66%{transform:translate(-30px,-30px) scale(0.9)}
+}
+
+.welcome-card{
+  background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-radius:var(--radius-lg);
+  padding:50px 40px;
+  box-shadow:var(--shadow-lg);
+  text-align:center;
+  max-width:600px;
+  width:100%;
+  position:relative;
+  z-index:2;
+  animation:bounceIn .8s ease;
+}
+
+.welcome-icon{
+  width:120px;
+  height:120px;
+  margin:0 auto 25px;
+  background:linear-gradient(135deg,var(--green),var(--blue));
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:var(--shadow-md);
+  animation:pulse 3s infinite ease-in-out;
+}
+.welcome-icon svg{width:70px;height:70px;fill:#fff}
+
+.welcome-title{
+  font-size:2.2rem;
+  font-weight:900;
+  background:linear-gradient(135deg,var(--green),var(--blue),var(--orange));
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin-bottom:10px;
+  line-height:1.3;
+}
+.welcome-subtitle{
+  color:var(--gray-600);
+  font-size:1.05rem;
+  margin-bottom:30px;
+}
+
+.info-pills{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:30px;
+}
+.info-pill{
+  background:linear-gradient(135deg,#e0f2f1,#e3f2fd);
+  padding:10px 18px;
+  border-radius:50px;
+  font-size:0.9rem;
+  font-weight:600;
+  color:var(--gray-800);
+  box-shadow:var(--shadow-sm);
+}
+
+.input-group{
+  margin:25px 0;
+  text-align:right;
+}
+.input-group label{
+  display:block;
+  margin-bottom:8px;
+  font-weight:700;
+  color:var(--gray-800);
+}
+.input-group input{
+  width:100%;
+  padding:15px 20px;
+  border:2px solid var(--gray-200);
+  border-radius:var(--radius);
+  font-size:1.05rem;
+  transition:all .3s ease;
+  text-align:right;
+}
+.input-group input:focus{
+  border-color:var(--green);
+  box-shadow:0 0 0 4px rgba(0,137,123,0.15);
+}
+
+.btn{
+  padding:15px 40px;
+  font-size:1.1rem;
+  font-weight:700;
+  border-radius:var(--radius);
+  transition:all .3s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  position:relative;
+  overflow:hidden;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  color:#fff;
+  box-shadow:0 8px 20px rgba(0,137,123,0.35);
+}
+.btn-primary:hover{
+  transform:translateY(-3px);
+  box-shadow:0 12px 28px rgba(0,137,123,0.45);
+}
+.btn-secondary{
+  background:linear-gradient(135deg,var(--orange),var(--orange-light));
+  color:#fff;
+  box-shadow:0 8px 20px rgba(230,74,25,0.35);
+}
+.btn-secondary:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(230,74,25,0.45)}
+
+.btn-blue{
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  color:#fff;
+  box-shadow:0 8px 20px rgba(25,118,210,0.35);
+}
+.btn-blue:hover{transform:translateY(-3px)}
+
+.btn:active{transform:scale(0.97)}
+.btn-large{font-size:1.2rem;padding:18px 50px;width:100%}
+
+/* ================================
+   شاشة المخرجات التعليمية
+   ================================ */
+#outcomesScreen{
+  background:linear-gradient(135deg,#e0f2f1,#e3f2fd,#fff3e0);
+  padding:40px 20px;
+}
+.container{
+  max-width:1100px;
+  margin:0 auto;
+}
+.section-title{
+  text-align:center;
+  font-size:2rem;
+  font-weight:800;
+  color:var(--gray-800);
+  margin-bottom:10px;
+}
+.section-subtitle{
+  text-align:center;
+  color:var(--gray-600);
+  font-size:1.05rem;
+  margin-bottom:40px;
+}
+
+.outcomes-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:25px;
+  margin-bottom:40px;
+}
+.outcome-card{
+  background:#fff;
+  padding:30px 25px;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-md);
+  text-align:center;
+  transition:all .4s ease;
+  border-top:6px solid var(--green);
+  animation:slideDown .6s ease backwards;
+}
+.outcome-card:nth-child(2){border-top-color:var(--orange);animation-delay:.15s}
+.outcome-card:nth-child(3){border-top-color:var(--blue);animation-delay:.3s}
+.outcome-card:hover{transform:translateY(-8px);box-shadow:var(--shadow-lg)}
+
+.outcome-icon{
+  width:75px;
+  height:75px;
+  margin:0 auto 18px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:2rem;
+  color:#fff;
+}
+.outcome-card:nth-child(1) .outcome-icon{background:linear-gradient(135deg,var(--green),var(--green-dark))}
+.outcome-card:nth-child(2) .outcome-icon{background:linear-gradient(135deg,var(--orange),var(--orange-light))}
+.outcome-card:nth-child(3) .outcome-icon{background:linear-gradient(135deg,var(--blue),var(--blue-light))}
+
+.outcome-card h3{
+  font-size:1.2rem;
+  margin-bottom:10px;
+  color:var(--gray-800);
+}
+.outcome-card p{
+  color:var(--gray-600);
+  font-size:0.95rem;
+}
+
+.center-btn{text-align:center;margin-top:30px}
+
+/* ================================
+   شاشة الفيديو التفاعلي
+   ================================ */
+#videoScreen{
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  padding:20px;
+  min-height:100vh;
+}
+.video-header{
+  text-align:center;
+  color:#fff;
+  margin-bottom:20px;
+}
+.video-header h2{
+  font-size:1.5rem;
+  margin-bottom:8px;
+}
+.video-header p{
+  color:rgba(255,255,255,0.85);
+  font-size:0.95rem;
+}
+
+.video-container{
+  max-width:1000px;
+  margin:0 auto;
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  padding:20px;
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg);
+  border:1px solid rgba(255,255,255,0.1);
+}
+
+.stats-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.stat-badge{
+  background:rgba(255,255,255,0.95);
+  padding:10px 20px;
+  border-radius:50px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  box-shadow:var(--shadow-sm);
+  font-size:0.95rem;
+}
+.stat-badge .icon{font-size:1.2rem}
+.stat-badge.points{color:var(--orange)}
+.stat-badge.correct{color:var(--green)}
+
+.player-wrapper{
+  position:relative;
+  width:100%;
+  background:#000;
+  border-radius:var(--radius);
+  overflow:hidden;
+  margin-bottom:15px;
+  aspect-ratio:16/9;
+}
+#youtube-player{
+  width:100%;
+  height:100%;
+  border:0;
+}
+
+/* شريط التقدّم المخصّص */
+.progress-section{
+  background:rgba(255,255,255,0.95);
+  padding:15px 20px;
+  border-radius:var(--radius);
+  margin-top:10px;
+}
+.progress-info{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+  font-size:0.9rem;
+  font-weight:600;
+  color:var(--gray-800);
+  flex-wrap:wrap;
+  gap:8px;
+}
+.progress-bar-wrap{
+  position:relative;
+  height:12px;
+  background:var(--gray-200);
+  border-radius:50px;
+  overflow:visible;
+  margin:8px 0;
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--green),var(--blue),var(--orange));
+  border-radius:50px;
+  width:0%;
+  transition:width .3s ease;
+}
+.q-marker{
+  position:absolute;
+  top:50%;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  transform:translate(50%,-50%);
+  border:3px solid #fff;
+  box-shadow:0 2px 6px rgba(0,0,0,0.3);
+  cursor:help;
+  z-index:2;
+  transition:all .3s ease;
+}
+.q-marker.answered{background:var(--success)!important}
+.q-marker:hover{transform:translate(50%,-50%) scale(1.4)}
+
+.next-question-info{
+  text-align:center;
+  margin-top:8px;
+  font-size:0.85rem;
+  color:var(--gray-600);
+  font-weight:600;
+}
+
+/* ================================
+   مودال الأسئلة
+   ================================ */
+.modal-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.75);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  z-index:1000;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  animation:fadeIn .3s ease;
+}
+.modal-overlay.active{display:flex}
+
+.modal{
+  background:#fff;
+  border-radius:var(--radius-lg);
+  padding:35px 30px;
+  max-width:700px;
+  width:100%;
+  max-height:92vh;
+  overflow-y:auto;
+  box-shadow:var(--shadow-lg);
+  animation:bounceIn .5s ease;
+  position:relative;
+}
+
+.modal-header{
+  text-align:center;
+  margin-bottom:25px;
+  padding-bottom:18px;
+  border-bottom:2px dashed var(--gray-200);
+}
+.modal-q-num{
+  display:inline-block;
+  background:linear-gradient(135deg,var(--green),var(--blue));
+  color:#fff;
+  padding:6px 18px;
+  border-radius:50px;
+  font-weight:700;
+  font-size:0.9rem;
+  margin-bottom:10px;
+}
+.modal-q-type{
+  color:var(--gray-600);
+  font-size:0.85rem;
+  margin-top:5px;
+}
+.modal-question{
+  font-size:1.25rem;
+  font-weight:700;
+  line-height:1.7;
+  color:var(--gray-800);
+  margin-top:10px;
+}
+
+/* خيارات الأسئلة */
+.options{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-bottom:20px;
+}
+.option{
+  padding:16px 20px;
+  background:var(--gray-100);
+  border:2px solid transparent;
+  border-radius:var(--radius);
+  cursor:pointer;
+  transition:all .3s ease;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:1rem;
+  font-weight:600;
+  text-align:right;
+  width:100%;
+}
+.option:hover{
+  background:#fff;
+  border-color:var(--green);
+  transform:translateX(-5px);
+}
+.option.selected{
+  background:rgba(0,137,123,0.1);
+  border-color:var(--green);
+}
+.option.correct{
+  background:rgba(34,197,94,0.15);
+  border-color:var(--success);
+  color:var(--success);
+}
+.option.wrong{
+  background:rgba(239,68,68,0.15);
+  border-color:var(--error);
+  color:var(--error);
+  animation:shake .4s ease;
+}
+.option-letter{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
+  flex-shrink:0;
+  border:2px solid var(--gray-200);
+}
+.option.selected .option-letter,
+.option.correct .option-letter{
+  background:var(--green);
+  color:#fff;
+  border-color:var(--green);
+}
+.option.wrong .option-letter{
+  background:var(--error);
+  color:#fff;
+  border-color:var(--error);
+}
+
+/* صحّ / خطأ */
+.tf-options{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+  margin-bottom:20px;
+}
+.tf-option{
+  padding:30px 20px;
+  border-radius:var(--radius);
+  border:3px solid var(--gray-200);
+  background:var(--gray-100);
+  cursor:pointer;
+  transition:all .3s ease;
+  text-align:center;
+  font-size:1.3rem;
+  font-weight:800;
+}
+.tf-option:hover{transform:translateY(-4px)}
+.tf-option.true{color:var(--green)}
+.tf-option.false{color:var(--error)}
+.tf-option .icon{font-size:2.5rem;display:block;margin-bottom:8px}
+.tf-option.selected{border-color:currentColor;background:#fff}
+
+/* اختيار متعدّد (checkboxes) */
+.cb-options .option{
+  position:relative;
+}
+.cb-check{
+  width:26px;
+  height:26px;
+  border:2px solid var(--gray-400);
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  background:#fff;
+  font-weight:800;
+}
+.option.selected .cb-check{
+  background:var(--green);
+  border-color:var(--green);
+  color:#fff;
+}
+
+/* السحب والإفلات */
+.match-container{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+  margin-bottom:20px;
+}
+.match-col h4{
+  text-align:center;
+  margin-bottom:10px;
+  color:var(--gray-600);
+  font-size:0.95rem;
+}
+.match-item{
+  background:var(--gray-100);
+  padding:14px 12px;
+  border-radius:12px;
+  margin-bottom:10px;
+  font-weight:600;
+  font-size:0.92rem;
+  border:2px dashed var(--gray-200);
+  transition:all .3s ease;
+  cursor:grab;
+  text-align:center;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+}
+.match-item.dragging{opacity:.5;transform:scale(0.95)}
+.match-item.term{
+  background:linear-gradient(135deg,#e0f2f1,#b2dfdb);
+  border-color:var(--green);
+  color:var(--green-dark);
+  cursor:default;
+}
+.match-drop{
+  min-height:60px;
+  border:2px dashed var(--gray-400);
+  border-radius:12px;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px;
+  transition:all .3s ease;
+  background:#fff;
+  font-size:0.88rem;
+  color:var(--gray-400);
+  font-weight:600;
+  text-align:center;
+}
+.match-drop.has-item{
+  border-style:solid;
+  border-color:var(--blue);
+  background:rgba(25,118,210,0.06);
+  color:var(--gray-800);
+}
+.match-drop.over{
+  border-color:var(--orange);
+  background:rgba(230,74,25,0.1);
+}
+.match-drop.correct{border-color:var(--success);background:rgba(34,197,94,0.12);color:var(--success)}
+.match-drop.wrong{border-color:var(--error);background:rgba(239,68,68,0.12);color:var(--error)}
+
+.descriptions-pool{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+/* تغذية راجعة */
+.feedback{
+  padding:18px 22px;
+  border-radius:var(--radius);
+  margin:15px 0;
+  font-weight:600;
+  font-size:1rem;
+  line-height:1.7;
+  display:none;
+  animation:slideDown .4s ease;
+}
+.feedback.success{
+  background:linear-gradient(135deg,#dcfce7,#bbf7d0);
+  border:2px solid var(--success);
+  color:#15803d;
+}
+.feedback.error{
+  background:linear-gradient(135deg,#fee2e2,#fecaca);
+  border:2px solid var(--error);
+  color:#991b1b;
+}
+.feedback.partial{
+  background:linear-gradient(135deg,#fef3c7,#fde68a);
+  border:2px solid var(--gold);
+  color:#92400e;
+}
+
+.modal-actions{
+  display:flex;
+  gap:10px;
+  margin-top:15px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.modal-actions .btn{flex:1;min-width:140px;padding:13px 25px;font-size:1rem}
+
+/* رسالة تحفيزية عابرة */
+.toast{
+  position:fixed;
+  top:25px;
+  left:50%;
+  transform:translateX(-50%) translateY(-100px);
+  background:linear-gradient(135deg,var(--green),var(--blue));
+  color:#fff;
+  padding:16px 30px;
+  border-radius:50px;
+  box-shadow:var(--shadow-lg);
+  font-weight:700;
+  z-index:2000;
+  transition:transform .5s ease;
+  max-width:90%;
+  text-align:center;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ================================
+   شاشة النتائج والشهادة
+   ================================ */
+#resultsScreen{
+  background:linear-gradient(135deg,#e0f2f1,#e3f2fd,#fff3e0);
+  padding:30px 20px;
+}
+
+.results-card{
+  background:#fff;
+  border-radius:var(--radius-lg);
+  padding:35px 30px;
+  box-shadow:var(--shadow-lg);
+  max-width:900px;
+  margin:0 auto 30px;
+  text-align:center;
+  animation:bounceIn .8s ease;
+}
+
+.results-title{
+  font-size:1.8rem;
+  font-weight:900;
+  margin-bottom:25px;
+  background:linear-gradient(135deg,var(--green),var(--blue));
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.donut-wrap{
+  position:relative;
+  width:220px;
+  height:220px;
+  margin:0 auto 20px;
+}
+.donut-wrap svg{transform:rotate(-90deg)}
+.donut-text{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.donut-text .pct{
+  font-size:2.5rem;
+  font-weight:900;
+  color:var(--gray-800);
+}
+.donut-text .label{
+  font-size:0.85rem;
+  color:var(--gray-600);
+  font-weight:600;
+}
+
+.level-badge{
+  display:inline-block;
+  padding:14px 30px;
+  border-radius:50px;
+  font-size:1.2rem;
+  font-weight:800;
+  margin:15px 0;
+  background:linear-gradient(90deg,var(--gold),var(--gold-dark),var(--gold));
+  background-size:200% auto;
+  color:#fff;
+  animation:shine 3s linear infinite;
+  box-shadow:var(--shadow-md);
+}
+
+.q-summary{
+  margin-top:25px;
+  text-align:right;
+}
+.q-summary h3{
+  margin-bottom:15px;
+  color:var(--gray-800);
+}
+.q-item{
+  background:var(--gray-50);
+  padding:15px 18px;
+  border-radius:12px;
+  margin-bottom:10px;
+  border-right:5px solid var(--gray-400);
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+}
+.q-item.correct{border-right-color:var(--success);background:rgba(34,197,94,0.06)}
+.q-item.wrong{border-right-color:var(--error);background:rgba(239,68,68,0.06)}
+.q-item .q-icon{
+  font-size:1.5rem;
+  flex-shrink:0;
+  margin-top:2px;
+}
+.q-item .q-text{
+  flex:1;
+  font-size:0.95rem;
+  font-weight:600;
+}
+.q-item .q-text small{
+  display:block;
+  color:var(--gray-600);
+  font-weight:400;
+  margin-top:5px;
+  font-size:0.85rem;
+}
+
+/* الشهادة */
+.certificate{
+  background:linear-gradient(135deg,#fffbeb,#fef3c7);
+  border:8px double var(--gold-dark);
+  border-radius:var(--radius-lg);
+  padding:50px 30px;
+  max-width:900px;
+  margin:0 auto 30px;
+  position:relative;
+  text-align:center;
+  box-shadow:var(--shadow-lg);
+}
+.certificate::before,
+.certificate::after{
+  content:'';
+  position:absolute;
+  width:80px;
+  height:80px;
+  border:4px solid var(--gold-dark);
+  border-radius:50%;
+  background:radial-gradient(circle,var(--gold) 30%,transparent 70%);
+  opacity:.4;
+}
+.certificate::before{top:20px;right:20px}
+.certificate::after{bottom:20px;left:20px}
+
+.cert-corner{
+  position:absolute;
+  width:40px;
+  height:40px;
+  border:3px solid var(--gold-dark);
+}
+.cert-corner.tl{top:15px;right:15px;border-bottom:0;border-left:0}
+.cert-corner.tr{top:15px;left:15px;border-bottom:0;border-right:0}
+.cert-corner.bl{bottom:15px;right:15px;border-top:0;border-left:0}
+.cert-corner.br{bottom:15px;left:15px;border-top:0;border-right:0}
+
+.cert-header{
+  font-size:1.05rem;
+  color:var(--gold-dark);
+  font-weight:700;
+  letter-spacing:2px;
+  margin-bottom:12px;
+}
+.cert-title{
+  font-size:2rem;
+  font-weight:900;
+  color:var(--gray-800);
+  margin-bottom:10px;
+  background:linear-gradient(135deg,var(--gold-dark),var(--orange));
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.cert-divider{
+  width:120px;
+  height:3px;
+  background:var(--gold-dark);
+  margin:15px auto;
+  border-radius:2px;
+}
+.cert-text{
+  font-size:1.05rem;
+  color:var(--gray-600);
+  margin:8px 0;
+}
+.cert-name{
+  font-size:2.2rem;
+  font-weight:900;
+  color:var(--green-dark);
+  margin:15px 0;
+  font-family:'Cairo',serif;
+}
+.cert-lesson{
+  font-size:1.15rem;
+  font-weight:700;
+  color:var(--gray-800);
+  margin:10px 0;
+  padding:8px 20px;
+  display:inline-block;
+  border-bottom:2px solid var(--gold-dark);
+}
+.cert-score{
+  display:flex;
+  justify-content:center;
+  gap:30px;
+  margin:20px 0;
+  flex-wrap:wrap;
+}
+.cert-score-box{
+  background:#fff;
+  padding:14px 24px;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);
+  border:2px solid var(--gold);
+}
+.cert-score-box .num{
+  display:block;
+  font-size:1.6rem;
+  font-weight:900;
+  color:var(--green-dark);
+}
+.cert-score-box .lbl{
+  font-size:0.85rem;
+  color:var(--gray-600);
+}
+.cert-dates{
+  display:flex;
+  justify-content:space-around;
+  margin:20px 0;
+  flex-wrap:wrap;
+  gap:15px;
+}
+.cert-date{
+  font-size:0.9rem;
+  color:var(--gray-600);
+}
+.cert-date strong{display:block;color:var(--gray-800);font-size:1rem;margin-top:3px}
+.cert-signature{
+  margin-top:30px;
+  padding-top:20px;
+  border-top:2px dashed var(--gold-dark);
+  font-size:0.95rem;
+  color:var(--gray-800);
+  font-weight:600;
+}
+.cert-signature small{display:block;color:var(--gray-600);font-size:0.8rem;margin-top:4px;font-weight:400}
+
+.results-actions{
+  display:flex;
+  gap:15px;
+  justify-content:center;
+  flex-wrap:wrap;
+  max-width:900px;
+  margin:0 auto;
+}
+
+/* ================================
+   Confetti
+   ================================ */
+.confetti-wrap{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1500;
+  overflow:hidden;
+  display:none;
+}
+.confetti-wrap.active{display:block}
+.confetti{
+  position:absolute;
+  width:10px;
+  height:10px;
+  top:-20px;
+  animation:confettiFall 4s linear forwards;
+}
+@keyframes confettiFall{
+  0%{transform:translateY(0) rotate(0deg);opacity:1}
+  100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+}
+
+/* ================================
+   التجاوب (Responsive)
+   ================================ */
+@media (max-width:768px){
+  .welcome-card{padding:35px 25px}
+  .welcome-title{font-size:1.6rem}
+  .welcome-icon{width:90px;height:90px}
+  .welcome-icon svg{width:55px;height:55px}
+  .section-title{font-size:1.5rem}
+  .modal{padding:25px 20px}
+  .modal-question{font-size:1.05rem}
+  .tf-options{grid-template-columns:1fr}
+  .match-container{grid-template-columns:1fr}
+  .stats-bar{justify-content:center}
+  .cert-title{font-size:1.4rem}
+  .cert-name{font-size:1.6rem}
+  .results-card{padding:25px 18px}
+  .donut-wrap{width:180px;height:180px}
+  .donut-text .pct{font-size:2rem}
+  .video-header h2{font-size:1.2rem}
+  .info-pills{gap:8px}
+  .info-pill{padding:8px 14px;font-size:0.8rem}
+  .modal-actions{flex-direction:column}
+  .modal-actions .btn{width:100%}
+}
+@media (max-width:480px){
+  .welcome-title{font-size:1.4rem}
+  .btn-large{font-size:1rem;padding:15px 30px}
+  .cert-score{gap:12px}
+  .cert-score-box{padding:10px 16px}
+}
+
+/* ================================
+   تنسيق الطباعة
+   ================================ */
+@media print{
+  body{background:#fff!important}
+  .screen{display:none!important}
+  .results-card,.results-actions,.q-summary,.donut-wrap,.results-title,.level-badge{display:none!important}
+  #resultsScreen{display:block!important;padding:0;background:#fff!important}
+  .certificate{
+    box-shadow:none!important;
+    page-break-inside:avoid;
+    margin:0 auto;
+    max-width:100%;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ================================
+     فقاعات الخلفية المتحرّكة
+     ================================ -->
+<div id="bubbles"></div>
+
+<!-- ================================
+     الشاشة 1: الترحيب
+     ================================ -->
+<section id="welcomeScreen" class="screen active">
+  <div class="welcome-card">
+    <div class="welcome-icon">
+      <!-- أيقونة أنبوب اختبار -->
+      <svg viewBox="0 0 24 24"><path d="M19 5.5V3h-1V2H6v1H5v2.5l5 5V20a2 2 0 0 0 2 2 2 2 0 0 0 2-2v-9.5l5-5zM7.5 4.5h9V5L12 9.5 7.5 5v-.5zm5.5 8v3h-2v-3l-3.5-3.5h9L13 12.5z" opacity=".3"/><circle cx="12" cy="16" r="1.5"/><circle cx="10" cy="18.5" r=".8"/><circle cx="13" cy="19" r=".7"/></svg>
+    </div>
+    <h1 class="welcome-title">الاتزان الكيميائي<br>رحلة في عالم التفاعلات</h1>
+    <p class="welcome-subtitle">منصّة تفاعلية لاستكشاف مبدأ لوشاتلييه والعوامل المؤثّرة على الاتزان</p>
+
+    <div class="info-pills">
+      <span class="info-pill">⏱️ 15 دقيقة</span>
+      <span class="info-pill">🎯 3 أهداف</span>
+      <span class="info-pill">🏆 شهادة إنجاز</span>
+    </div>
+
+    <div class="input-group">
+      <label for="studentName">اسم الطالب الكامل:</label>
+      <input type="text" id="studentName" placeholder="اكتب اسمك هنا..." autocomplete="off">
+    </div>
+
+    <button class="btn btn-primary btn-large" onclick="startJourney()">
+      <span>🚀</span> ابدأ الرحلة
+    </button>
+  </div>
+</section>
+
+<!-- ================================
+     الشاشة 2: المخرجات التعليمية
+     ================================ -->
+<section id="outcomesScreen" class="screen">
+  <div class="container">
+    <h2 class="section-title">ماذا ستتعلّم اليوم يا <span id="welcomeName" style="color:var(--green)">عزيزي الطالب</span>؟</h2>
+    <p class="section-subtitle">ثلاثة مخرجات أساسية تنتظرك في هذه الرحلة المعرفية</p>
+
+    <div class="outcomes-grid">
+      <div class="outcome-card">
+        <div class="outcome-icon">⚖️</div>
+        <h3>المخرج الأول</h3>
+        <p>أن يُعرّف الطالب مفهوم الاتزان الكيميائي ويُميّز بين التفاعلات التامّة والاتزانية</p>
+      </div>
+      <div class="outcome-card">
+        <div class="outcome-icon">🌡️</div>
+        <h3>المخرج الثاني</h3>
+        <p>أن يُحدّد الطالب العوامل المؤثّرة على حالة الاتزان (التركيز - الضغط - الحرارة)</p>
+      </div>
+      <div class="outcome-card">
+        <div class="outcome-icon">🔬</div>
+        <h3>المخرج الثالث</h3>
+        <p>أن يُطبّق الطالب مبدأ لوشاتلييه للتنبّؤ باتجاه إزاحة الاتزان عند تغيّر الظروف</p>
+      </div>
+    </div>
+
+    <div class="center-btn">
+      <button class="btn btn-secondary btn-large" style="max-width:400px" onclick="goToVideo()">
+        <span>📺</span> متابعة لمشاهدة الفيديو
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ================================
+     الشاشة 3: الفيديو التفاعلي
+     ================================ -->
+<section id="videoScreen" class="screen">
+  <div class="video-container">
+    <div class="video-header">
+      <h2>🎬 شاهد بتركيز - ستظهر أسئلة تفاعلية أثناء العرض</h2>
+      <p>سيتوقّف الفيديو تلقائياً عند 5 نقاط ذكية لاختبار فهمك</p>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-badge points">
+        <span class="icon">🏆</span>
+        النقاط: <span id="pointsCounter">0</span>
+      </div>
+      <div class="stat-badge correct">
+        <span class="icon">✅</span>
+        الإجابات الصحيحة: <span id="correctCounter">0</span> من 5
+      </div>
+    </div>
+
+    <div class="player-wrapper">
+      <div id="youtube-player"></div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-info">
+        <span>⏯️ تقدّم الفيديو: <strong id="videoProgress">0%</strong></span>
+        <span id="nextQInfo">السؤال القادم: السؤال 4 عند 00:35</span>
+      </div>
+      <div class="progress-bar-wrap" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+        <!-- النقاط الخمس ستُضاف بـ JavaScript -->
+      </div>
+      <div class="next-question-info" id="durationInfo">إجمالي مدة الفيديو: --:--</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================
+     مودال الأسئلة
+     ================================ -->
+<div class="modal-overlay" id="questionModal">
+  <div class="modal" id="modalContent">
+    <!-- يتم بناء المحتوى ديناميكياً -->
+  </div>
+</div>
+
+<!-- ================================
+     رسائل Toast
+     ================================ -->
+<div class="toast" id="toast"></div>
+
+<!-- ================================
+     Confetti -->
+<div class="confetti-wrap" id="confettiWrap"></div>
+
+<!-- ================================
+     الشاشة 4: النتائج والشهادة
+     ================================ -->
+<section id="resultsScreen" class="screen">
+  <div class="results-card">
+    <h2 class="results-title">🎉 تهانينا، أكملت الرحلة بنجاح!</h2>
+
+    <div class="donut-wrap">
+      <svg width="220" height="220" viewBox="0 0 220 220">
+        <circle cx="110" cy="110" r="90" fill="none" stroke="#e2e8f0" stroke-width="22"/>
+        <circle id="donutCircle" cx="110" cy="110" r="90" fill="none"
+          stroke="url(#donutGrad)" stroke-width="22" stroke-linecap="round"
+          stroke-dasharray="565.48" stroke-dashoffset="565.48"
+          style="transition:stroke-dashoffset 1.5s ease"/>
+        <defs>
+          <linearGradient id="donutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00897B"/>
+            <stop offset="50%" stop-color="#1976D2"/>
+            <stop offset="100%" stop-color="#E64A19"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="donut-text">
+        <div class="pct" id="finalPct">0%</div>
+        <div class="label">نسبة الإنجاز</div>
+      </div>
+    </div>
+
+    <div class="level-badge" id="levelBadge">جارٍ الحساب...</div>
+
+    <div class="q-summary">
+      <h3>📋 تفصيل الإجابات:</h3>
+      <div id="qSummaryList"></div>
+    </div>
+  </div>
+
+  <!-- الشهادة -->
+  <div class="certificate" id="certificate">
+    <div class="cert-corner tl"></div>
+    <div class="cert-corner tr"></div>
+    <div class="cert-corner bl"></div>
+    <div class="cert-corner br"></div>
+
+    <div class="cert-header">★ شهادة إتمام الوحدة التعليمية ★</div>
+    <h2 class="cert-title">شهادة إنجاز</h2>
+    <div class="cert-divider"></div>
+
+    <p class="cert-text">تشهد منصّة الكيمياء التفاعلية بأنّ الطالب/ـة:</p>
+    <h3 class="cert-name" id="certName">—</h3>
+    <p class="cert-text">قد أتمّ بنجاح الوحدة التعليمية:</p>
+    <div class="cert-lesson">الاتزان الكيميائي وتأثير العوامل الخارجية وفق مبدأ لوشاتلييه</div>
+
+    <div class="cert-score">
+      <div class="cert-score-box">
+        <span class="num" id="certPct">0%</span>
+        <span class="lbl">النسبة المئوية</span>
+      </div>
+      <div class="cert-score-box">
+        <span class="num" id="certLevel">—</span>
+        <span class="lbl">المستوى</span>
+      </div>
+      <div class="cert-score-box">
+        <span class="num" id="certPoints">0</span>
+        <span class="lbl">إجمالي النقاط</span>
+      </div>
+    </div>
+
+    <div class="cert-dates">
+      <div class="cert-date">
+        التاريخ الميلادي:
+        <strong id="dateGreg">—</strong>
+      </div>
+      <div class="cert-date">
+        التاريخ الهجري:
+        <strong id="dateHijri">—</strong>
+      </div>
+    </div>
+
+    <div class="cert-signature">
+      إعداد: محمد بن أحمد بن مطر الحضرمي
+      <small>الرقم الجامعي: 251506 — مقرر ED635</small>
+    </div>
+  </div>
+
+  <div class="results-actions">
+    <button class="btn btn-primary" onclick="restart()">🔄 إعادة المحاولة</button>
+    <button class="btn btn-blue" onclick="window.print()">🖨️ طباعة الشهادة</button>
+  </div>
+</section>
+
+<!-- ================================
+     YouTube IFrame API
+     ================================ -->
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+/* ============================================================
+   البيانات الأساسية للأسئلة
+   ============================================================ */
+const QUESTIONS = {
+  // السؤال 4: المطابقة - يظهر أوّلاً عند 35 ث
+  35: {
+    qNum: 4,
+    type: 'match',
+    title: 'السؤال الرابع: المطابقة',
+    question: 'اسحب الوصف المناسب لكلّ مصطلح كيميائي',
+    reviewStart: 15,
+    pairs: [
+      { term: 'التفاعل الأمامي', desc: 'تحوّل المتفاعلات إلى نواتج' },
+      { term: 'التفاعل العكسي', desc: 'عودة النواتج لتكوين المتفاعلات' },
+      { term: 'الاتزان الديناميكي', desc: 'تساوي سرعتَي التفاعلين' },
+      { term: 'مبدأ لوشاتلييه', desc: 'يصف اتجاه إزاحة الاتزان عند تغيّر العوامل' }
+    ],
+    successMsg: '🎓 رائع! لقد أتقنت المصطلحات الأساسية للاتزان الكيميائي',
+    errorMsg: '🔍 راجع المقطع من الثانية 15 إلى 35 لمراجعة المصطلحات الأساسية',
+    fullExplanation: 'الاتزان الديناميكي = تساوي السرعتين، التفاعل الأمامي = تحوّل المتفاعلات لنواتج، التفاعل العكسي = العكس، ومبدأ لوشاتلييه يصف إزاحة الاتزان'
+  },
+  // السؤال 1: صح/خطأ - يظهر عند 50 ث
+  50: {
+    qNum: 1,
+    type: 'tf',
+    title: 'السؤال الأول: صحّ أم خطأ',
+    question: 'الاتزان الكيميائي يعني أنّ التفاعل قد توقّف تماماً',
+    correct: false,
+    reviewStart: 30,
+    successMsg: '🎉 ممتاز! الاتزان حالة ديناميكية مستمرّة، التفاعل يحدث في الاتجاهين بسرعة متساوية',
+    errorMsg: '💪 لا بأس، شاهد المقطع من الثانية 30 إلى 50 لتفهم أنّ الاتزان لا يعني التوقّف بل الاستمرار بسرعة متساوية',
+    fullExplanation: 'الإجابة الصحيحة: خطأ — الاتزان حالة ديناميكية، التفاعل لم يتوقّف، بل تتساوى سرعة التفاعل الأمامي مع العكسي'
+  },
+  // السؤال 2: اختيار من متعدد - يظهر عند 155 ث (2:35)
+  155: {
+    qNum: 2,
+    type: 'mcq',
+    title: 'السؤال الثاني: اختيار من متعدّد',
+    question: 'ما الذي يحدث لحالة الاتزان N₂O₄ ⇌ 2NO₂ عند زيادة الضغط؟',
+    options: [
+      'يتحرّك الاتزان نحو تكوين N₂O₄',
+      'يتحرّك الاتزان نحو تكوين NO₂',
+      'لا يتأثّر الاتزان',
+      'يتوقّف التفاعل تماماً'
+    ],
+    correct: 0,
+    reviewStart: 120,
+    successMsg: '🌟 رائع! وفق مبدأ لوشاتلييه، عند زيادة الضغط يتحرّك الاتزان نحو الجهة ذات عدد الجزيئات الأقل',
+    errorMsg: '🎯 شاهد المقطع من 02:00 إلى 02:35 مرّة أخرى للتفكير في عدد الجزيئات',
+    fullExplanation: 'الإجابة الصحيحة: أ — جزيء N₂O₄ واحد أقل من جزيئَي NO₂، فالضغط يدفع نحو الجهة الأقلّ جزيئات'
+  },
+  // السؤال 3: اختيار متعدد (checkboxes) - يظهر عند 180 ث (3:00)
+  180: {
+    qNum: 3,
+    type: 'mcc',
+    title: 'السؤال الثالث: اختيار متعدّد',
+    question: 'أيّ من العوامل التالية تؤثّر على حالة الاتزان الكيميائي؟ (أكثر من إجابة)',
+    options: [
+      { text: 'التركيز', correct: true },
+      { text: 'درجة الحرارة', correct: true },
+      { text: 'الضغط', correct: true },
+      { text: 'لون الإناء', correct: false },
+      { text: 'شكل الإناء', correct: false }
+    ],
+    reviewStart: 80,
+    successMsg: '🏆 إنجاز كامل! العوامل الفيزيائية الثلاثة هي ما يؤثّر على الاتزان',
+    partialMsg: '👀 قريب! اختر العوامل الفيزيائية الثلاثة فقط',
+    errorMsg: '🔍 شاهد المشاهد المتعلّقة بالعوامل (التركيز، الحرارة، الضغط) من جديد',
+    fullExplanation: 'العوامل الثلاثة هي: التركيز، درجة الحرارة، الضغط — أمّا لون الإناء وشكله فلا تؤثّر على الاتزان'
+  },
+  // السؤال 5: التطبيقي - يظهر عند 195 ث (3:15)
+  195: {
+    qNum: 5,
+    type: 'mcq',
+    title: 'السؤال الخامس: السؤال التطبيقي',
+    question: 'في تجربة الأمونيا N₂ + 3H₂ ⇌ 2NH₃ + حرارة، إذا قمنا بزيادة درجة الحرارة، فإلى أيّ اتجاه سيتحرّك الاتزان؟',
+    options: [
+      'نحو الأمونيا (NH₃)',
+      'نحو المتفاعلات N₂ + H₂',
+      'لا يتحرّك',
+      'يتوقّف التفاعل'
+    ],
+    correct: 1,
+    reviewStart: 160,
+    successMsg: '🎓 إجابة العالم! هذا تفاعل ناشر للحرارة، لذا عند زيادة الحرارة يتحرّك الاتزان نحو الجهة الماصّة (المتفاعلات)',
+    errorMsg: '📖 تذكّر: في التفاعل الناشر للحرارة، الحرارة كأنّها ناتج، فإذا زِدتها فالاتزان يتحرّك نحو المتفاعلات',
+    fullExplanation: 'الإجابة الصحيحة: ب — التفاعل ناشر للحرارة (الحرارة ناتج)، فزيادتها تدفع الاتزان للخلف نحو المتفاعلات'
+  }
+};
+
+const TRIGGER_TIMES = [35, 50, 155, 180, 195];
+
+/* ============================================================
+   عبارات تحفيزية
+   ============================================================ */
+const POSITIVE_PHRASES = [
+  'أنت في طريقك لتصبح كيميائياً بارعاً!',
+  'إجابة احترافية! نظرية الكيمياء أصبحت في متناول يدك',
+  'رائع! دماغك يعمل مثل عالم في مختبر',
+  'ممتاز! العلماء العظام بدأوا تماماً مثلك',
+  'أحسنت! فهمك العميق يسطع',
+  'بطل التفكير العلمي!',
+  '🌟 إجابة لامعة كذرّة فضّة',
+  '⚗️ مزيج مثالي من الفهم والذكاء',
+  '🧠 عقلك يحلّل التفاعلات بإتقان',
+  '🎯 أصبت كبد المعادلة الكيميائية',
+  '💎 إجابة كأنّها بلّورة نقيّة',
+  '🚀 تحلّق في فضاء الكيمياء',
+  '🔬 عينك العلمية حادّة',
+  '⭐ نجم في عالم الاتزان',
+  '🏅 وسام الفهم العميق لك',
+  '🎓 منهجية باحث محترف',
+  '🧪 خلطة معرفيّة متقنة',
+  '🌊 تتدفّق إجاباتك كتفاعل سريع',
+  '✨ ذكاؤك يضيء كل المعادلات',
+  '👑 ملك التفكير الكيميائي'
+];
+const ENCOURAGING_PHRASES = [
+  'الخطأ هو أوّل خطوة نحو الفهم العميق',
+  'كلّ عالم أخطأ قبل أن يكتشف، حاول مرّة أخرى',
+  'الكيمياء تتطلّب صبراً، أنت قادر!',
+  'فكّر مرّة أخرى - أنت قريب من الحلّ',
+  'كلّ تجربة فاشلة تُقرّبك من النجاح',
+  'لا تستسلم - العلماء يعيدون التجارب آلاف المرّات',
+  'الإصرار طريق المكتشفين الكبار',
+  'أعد التركيز - النجاح خطوة واحدة قادمة',
+  'ثقتك بنفسك أهمّ من أيّ معادلة',
+  'حاول مجدّداً، فهمك يتعمّق مع كل محاولة'
+];
+
+/* ============================================================
+   حالة التطبيق
+   ============================================================ */
+let player;              // مشغّل YouTube
+let studentName = '';    // اسم الطالب
+let points = 0;          // مجموع النقاط
+let correctCount = 0;    // عدد الإجابات الصحيحة
+let asked = {};          // الأسئلة التي طُرحت
+let answered = {};       // الأسئلة المُجاب عنها بشكل صحيح
+let attemptCount = {};   // عدد محاولات كل سؤال
+let answersLog = [];     // سجلّ كامل لكل إجابة
+let videoEnded = false;
+let checkInterval = null;
+let videoDuration = 0;
+
+/* ============================================================
+   تشغيل اللعبة
+   ============================================================ */
+
+// إنشاء فقاعات الخلفية
+function createBubbles(){
+  const wrap = document.getElementById('bubbles');
+  for(let i=0;i<8;i++){
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 60 + Math.random()*120;
+    b.style.width = size+'px';
+    b.style.height = size+'px';
+    b.style.left = Math.random()*100+'%';
+    b.style.top = Math.random()*100+'%';
+    b.style.animationDelay = Math.random()*5+'s';
+    b.style.animationDuration = (10+Math.random()*15)+'s';
+    wrap.appendChild(b);
+  }
+}
+createBubbles();
+
+// استعادة البيانات من localStorage إن وُجدت
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('chemEqStudentName');
+  if(saved){
+    document.getElementById('studentName').value = saved;
+  }
+});
+
+// بدء الرحلة
+function startJourney(){
+  const name = document.getElementById('studentName').value.trim();
+  if(!name){
+    alert('⚠️ من فضلك، أدخل اسمك للبدء');
+    return;
+  }
+  studentName = name;
+  localStorage.setItem('chemEqStudentName', name);
+  document.getElementById('welcomeName').textContent = name;
+  showScreen('outcomesScreen');
+}
+
+// الانتقال لشاشة الفيديو
+function goToVideo(){
+  showScreen('videoScreen');
+  buildQuestionMarkers();
+}
+
+// إظهار شاشة معيّنة
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ============================================================
+   YouTube IFrame API
+   ============================================================ */
+function onYouTubeIframeAPIReady(){
+  player = new YT.Player('youtube-player', {
+    videoId: 'p4dtTtKoUMc',
+    playerVars: {
+      'rel': 0,
+      'modestbranding': 1,
+      'playsinline': 1,
+      'cc_load_policy': 0,
+      'iv_load_policy': 3
+    },
+    events: {
+      'onReady': onPlayerReady,
+      'onStateChange': onPlayerStateChange
+    }
+  });
+}
+
+function onPlayerReady(event){
+  videoDuration = player.getDuration();
+  document.getElementById('durationInfo').textContent = 'إجمالي مدة الفيديو: ' + formatTime(videoDuration);
+  // مراقبة الزمن كل 250 ميلي ثانية
+  if(checkInterval) clearInterval(checkInterval);
+  checkInterval = setInterval(checkVideoTime, 250);
+}
+
+function onPlayerStateChange(event){
+  // عند انتهاء الفيديو (الحالة 0)
+  if(event.data === YT.PlayerState.ENDED && !videoEnded){
+    // التأكّد من إظهار آخر سؤال إن لم يكن قد ظهر
+    setTimeout(checkAndFinish, 500);
+  }
+}
+
+function checkAndFinish(){
+  // إن بقي سؤال لم يُسأل، نسأله
+  for(const t of TRIGGER_TIMES){
+    if(!asked[t]){
+      asked[t] = true;
+      showQuestion(t);
+      return;
+    }
+  }
+  // وإلّا ننهي
+  videoEnded = true;
+  if(checkInterval) clearInterval(checkInterval);
+  finishVideo();
+}
+
+function checkVideoTime(){
+  if(!player || !player.getCurrentTime) return;
+  const currentTime = Math.floor(player.getCurrentTime());
+  const realTime = player.getCurrentTime();
+
+  // تحديث شريط التقدّم
+  if(videoDuration > 0){
+    const pct = (realTime / videoDuration) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('videoProgress').textContent = Math.round(pct) + '%';
+    updateNextQuestionInfo(realTime);
+  }
+
+  // فحص نقاط التوقّف
+  for(const t of TRIGGER_TIMES){
+    if(currentTime >= t && currentTime <= t+1 && !asked[t]){
+      asked[t] = true;
+      player.pauseVideo();
+      showQuestion(t);
+      break;
+    }
+  }
+}
+
+function updateNextQuestionInfo(currentTime){
+  const next = TRIGGER_TIMES.find(t => t > currentTime && !asked[t]);
+  const info = document.getElementById('nextQInfo');
+  if(next){
+    const q = QUESTIONS[next];
+    info.textContent = `السؤال القادم: السؤال ${q.qNum} عند ${formatTime(next)}`;
+  } else {
+    info.textContent = '✅ جميع الأسئلة قد ظهرت';
+  }
+}
+
+function formatTime(s){
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+}
+
+/* ============================================================
+   بناء نقاط الأسئلة على شريط التقدّم
+   ============================================================ */
+function buildQuestionMarkers(){
+  // ننتظر حتى يكون لدينا مدّة الفيديو
+  const tryBuild = () => {
+    if(!videoDuration){
+      setTimeout(tryBuild, 500);
+      return;
+    }
+    const bar = document.getElementById('progressBar');
+    // إزالة العلامات القديمة
+    bar.querySelectorAll('.q-marker').forEach(m => m.remove());
+    const colors = ['#00897B','#1976D2','#E64A19','#FFC107','#9C27B0'];
+    TRIGGER_TIMES.forEach((t, i) => {
+      const m = document.createElement('div');
+      m.className = 'q-marker';
+      m.style.background = colors[i];
+      m.style.right = ((t / videoDuration) * 100) + '%';
+      m.title = `السؤال ${QUESTIONS[t].qNum} - ${formatTime(t)}`;
+      m.dataset.time = t;
+      bar.appendChild(m);
+    });
+  };
+  tryBuild();
+}
+
+/* ============================================================
+   عرض السؤال
+   ============================================================ */
+function showQuestion(time){
+  const q = QUESTIONS[time];
+  const modal = document.getElementById('modalContent');
+  const overlay = document.getElementById('questionModal');
+
+  let html = `
+    <div class="modal-header">
+      <span class="modal-q-num">السؤال ${q.qNum} من 5</span>
+      <div class="modal-q-type">${q.title}</div>
+      <div class="modal-question">${q.question}</div>
+    </div>
+  `;
+
+  if(q.type === 'tf'){
+    html += `
+      <div class="tf-options">
+        <button class="tf-option true" onclick="answerTF(${time}, true)">
+          <span class="icon">✅</span>
+          صحيح
+        </button>
+        <button class="tf-option false" onclick="answerTF(${time}, false)">
+          <span class="icon">❌</span>
+          خطأ
+        </button>
+      </div>
+    `;
+  }
+  else if(q.type === 'mcq'){
+    html += `<div class="options">`;
+    const letters = ['أ','ب','ج','د'];
+    q.options.forEach((opt, i) => {
+      html += `
+        <button class="option" onclick="answerMCQ(${time}, ${i})">
+          <div class="option-letter">${letters[i]}</div>
+          <span>${opt}</span>
+        </button>
+      `;
+    });
+    html += `</div>`;
+  }
+  else if(q.type === 'mcc'){
+    html += `<div class="options cb-options" id="ccOpts">`;
+    q.options.forEach((opt, i) => {
+      html += `
+        <div class="option" onclick="toggleCC(this)" data-i="${i}">
+          <div class="cb-check">✓</div>
+          <span>${opt.text}</span>
+        </div>
+      `;
+    });
+    html += `</div>`;
+    html += `
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="answerMCC(${time})">✅ تأكيد الإجابات</button>
+      </div>
+    `;
+  }
+  else if(q.type === 'match'){
+    html += buildMatchHTML(q);
+    html += `
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="answerMatch(${time})">✅ تأكيد المطابقة</button>
+      </div>
+    `;
+  }
+
+  html += `<div class="feedback" id="feedback"></div>`;
+  html += `<div class="modal-actions" id="modalAfterActions"></div>`;
+
+  modal.innerHTML = html;
+  overlay.classList.add('active');
+
+  if(q.type === 'match'){
+    setupMatchInteractions();
+  }
+}
+
+/* ============================================================
+   منطق صحّ/خطأ
+   ============================================================ */
+function answerTF(time, userAns){
+  const q = QUESTIONS[time];
+  const buttons = document.querySelectorAll('.tf-option');
+  buttons.forEach(b => b.style.pointerEvents = 'none');
+
+  const isCorrect = (userAns === q.correct);
+  buttons.forEach(b => {
+    const isTrue = b.classList.contains('true');
+    if(isTrue === q.correct){
+      b.style.borderColor = 'var(--success)';
+      b.style.background = 'rgba(34,197,94,0.15)';
+    } else if((isTrue && userAns) || (!isTrue && !userAns)){
+      if(!isCorrect){
+        b.style.borderColor = 'var(--error)';
+        b.style.background = 'rgba(239,68,68,0.15)';
+      }
+    }
+  });
+
+  handleResult(time, isCorrect, userAns ? 'صحيح' : 'خطأ', q.correct ? 'صحيح' : 'خطأ');
+}
+
+/* ============================================================
+   منطق اختيار من متعدد (إجابة واحدة)
+   ============================================================ */
+function answerMCQ(time, userIdx){
+  const q = QUESTIONS[time];
+  const buttons = document.querySelectorAll('.option');
+  buttons.forEach(b => b.style.pointerEvents = 'none');
+
+  const isCorrect = (userIdx === q.correct);
+  buttons.forEach((b, i) => {
+    if(i === q.correct) b.classList.add('correct');
+    if(i === userIdx && !isCorrect) b.classList.add('wrong');
+  });
+
+  const letters = ['أ','ب','ج','د'];
+  handleResult(time, isCorrect, q.options[userIdx], letters[q.correct]+') '+q.options[q.correct]);
+}
+
+/* ============================================================
+   منطق اختيار متعدد (Checkboxes)
+   ============================================================ */
+function toggleCC(el){
+  el.classList.toggle('selected');
+}
+
+function answerMCC(time){
+  const q = QUESTIONS[time];
+  const opts = document.querySelectorAll('#ccOpts .option');
+  let allCorrect = true;
+  let anyCorrectChosen = false;
+  let userChoices = [];
+  opts.forEach((el, i) => {
+    el.style.pointerEvents = 'none';
+    const selected = el.classList.contains('selected');
+    const should = q.options[i].correct;
+    if(selected) userChoices.push(q.options[i].text);
+    if(selected && should){
+      el.classList.add('correct');
+      anyCorrectChosen = true;
+    } else if(selected && !should){
+      el.classList.add('wrong');
+      allCorrect = false;
+    } else if(!selected && should){
+      el.classList.add('correct');
+      el.style.opacity = '0.7';
+      allCorrect = false;
+    }
+  });
+
+  const correctTexts = q.options.filter(o => o.correct).map(o => o.text);
+
+  if(allCorrect){
+    handleResult(time, true, userChoices.join('، '), correctTexts.join('، '));
+  } else if(anyCorrectChosen){
+    // إجابة جزئية
+    showFeedback('partial', q.partialMsg);
+    showAfterActions(time, false);
+    incrementAttempt(time);
+    playTone(220, 300);
+  } else {
+    handleResult(time, false, userChoices.join('، ') || 'لم يتمّ الاختيار', correctTexts.join('، '));
+  }
+}
+
+/* ============================================================
+   منطق المطابقة (Drag & Drop)
+   ============================================================ */
+function buildMatchHTML(q){
+  // خلط الأوصاف
+  const descs = [...q.pairs].sort(() => Math.random() - 0.5);
+  let html = '<div class="match-container">';
+  html += '<div class="match-col"><h4>📌 المصطلحات</h4>';
+  q.pairs.forEach((p, i) => {
+    html += `
+      <div class="match-item term" data-idx="${i}">${p.term}</div>
+      <div class="match-drop" data-target="${i}">اسحب الوصف هنا</div>
+    `;
+  });
+  html += '</div>';
+  html += '<div class="match-col"><h4>📝 الأوصاف (اسحبها)</h4><div class="descriptions-pool" id="descPool">';
+  descs.forEach(d => {
+    const idx = q.pairs.findIndex(p => p.desc === d.desc);
+    html += `<div class="match-item desc" draggable="true" data-idx="${idx}">${d.desc}</div>`;
+  });
+  html += '</div></div></div>';
+  return html;
+}
+
+let draggedItem = null;
+
+function setupMatchInteractions(){
+  const items = document.querySelectorAll('.match-item.desc');
+  const drops = document.querySelectorAll('.match-drop');
+
+  items.forEach(item => {
+    item.addEventListener('dragstart', e => {
+      draggedItem = item;
+      item.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    item.addEventListener('dragend', () => {
+      item.classList.remove('dragging');
+    });
+    // دعم اللمس
+    item.addEventListener('touchstart', handleTouchStart, {passive:false});
+    item.addEventListener('touchmove', handleTouchMove, {passive:false});
+    item.addEventListener('touchend', handleTouchEnd);
+  });
+
+  drops.forEach(drop => {
+    drop.addEventListener('dragover', e => {
+      e.preventDefault();
+      drop.classList.add('over');
+    });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', e => {
+      e.preventDefault();
+      drop.classList.remove('over');
+      placeItemInDrop(drop, draggedItem);
+    });
+  });
+}
+
+function placeItemInDrop(drop, item){
+  if(!item) return;
+  // إن كان في الإفلات شيء سابق، أعِده إلى المخزن
+  const existing = drop.querySelector('.match-item');
+  if(existing){
+    document.getElementById('descPool').appendChild(existing);
+  }
+  drop.innerHTML = '';
+  drop.appendChild(item);
+  drop.classList.add('has-item');
+}
+
+// دعم اللمس (للأجهزة المحمولة)
+let touchClone = null;
+let touchStartX = 0, touchStartY = 0;
+
+function handleTouchStart(e){
+  draggedItem = e.currentTarget;
+  const touch = e.touches[0];
+  touchStartX = touch.clientX;
+  touchStartY = touch.clientY;
+  draggedItem.classList.add('dragging');
+}
+
+function handleTouchMove(e){
+  if(!draggedItem) return;
+  e.preventDefault();
+  const touch = e.touches[0];
+  if(!touchClone){
+    touchClone = draggedItem.cloneNode(true);
+    touchClone.style.position = 'fixed';
+    touchClone.style.zIndex = '9999';
+    touchClone.style.pointerEvents = 'none';
+    touchClone.style.opacity = '0.85';
+    touchClone.style.width = draggedItem.offsetWidth + 'px';
+    document.body.appendChild(touchClone);
+  }
+  touchClone.style.left = (touch.clientX - 80) + 'px';
+  touchClone.style.top = (touch.clientY - 20) + 'px';
+
+  // إبراز منطقة الإفلات
+  document.querySelectorAll('.match-drop').forEach(d => d.classList.remove('over'));
+  const elBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+  const dropZone = elBelow ? elBelow.closest('.match-drop') : null;
+  if(dropZone) dropZone.classList.add('over');
+}
+
+function handleTouchEnd(e){
+  if(!draggedItem) return;
+  if(touchClone){
+    touchClone.remove();
+    touchClone = null;
+  }
+  const touch = e.changedTouches[0];
+  const elBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+  const dropZone = elBelow ? elBelow.closest('.match-drop') : null;
+  document.querySelectorAll('.match-drop').forEach(d => d.classList.remove('over'));
+  if(dropZone){
+    placeItemInDrop(dropZone, draggedItem);
+  }
+  draggedItem.classList.remove('dragging');
+  draggedItem = null;
+}
+
+function answerMatch(time){
+  const q = QUESTIONS[time];
+  const drops = document.querySelectorAll('.match-drop');
+  let allCorrect = true;
+  let userMap = {};
+
+  drops.forEach(drop => {
+    const targetIdx = parseInt(drop.dataset.target);
+    const item = drop.querySelector('.match-item');
+    if(!item){
+      drop.classList.add('wrong');
+      drop.textContent = '⚠️ فارغ';
+      allCorrect = false;
+      return;
+    }
+    const itemIdx = parseInt(item.dataset.idx);
+    userMap[targetIdx] = item.textContent;
+    if(itemIdx === targetIdx){
+      drop.classList.add('correct');
+    } else {
+      drop.classList.add('wrong');
+      allCorrect = false;
+    }
+  });
+
+  // تعطيل السحب بعد التأكيد
+  document.querySelectorAll('.match-item.desc').forEach(i => {
+    i.draggable = false;
+    i.style.cursor = 'default';
+  });
+
+  let userAnsTxt = q.pairs.map((p, i) => `${p.term} → ${userMap[i] || '—'}`).join(' | ');
+  let correctAnsTxt = q.pairs.map(p => `${p.term} → ${p.desc}`).join(' | ');
+
+  handleResult(time, allCorrect, userAnsTxt, correctAnsTxt);
+}
+
+/* ============================================================
+   معالجة النتيجة الموحّدة
+   ============================================================ */
+function handleResult(time, isCorrect, userAns, correctAns){
+  const q = QUESTIONS[time];
+  if(isCorrect){
+    if(!answered[time]){
+      points += 20;
+      correctCount++;
+      answered[time] = true;
+      // علامة على شريط التقدّم
+      document.querySelectorAll('.q-marker').forEach(m => {
+        if(parseInt(m.dataset.time) === time) m.classList.add('answered');
+      });
+    }
+    answersLog[q.qNum] = { correct: true, userAns, correctAns, question: q.question };
+    updateStats();
+    showFeedback('success', q.successMsg + ' ' + (studentName ? 'يا '+studentName : ''));
+    playTone(440, 200);
+    // عرض رسالة عابرة وعشوائية
+    showToast('✨ ' + POSITIVE_PHRASES[Math.floor(Math.random()*POSITIVE_PHRASES.length)]);
+    // تابع الفيديو بعد ثانيتين
+    setTimeout(() => {
+      closeModal();
+      if(player && !videoEnded){
+        player.playVideo();
+      }
+      // إن كانت آخر نقطة
+      if(time === 195){
+        setTimeout(checkAllAnswered, 3000);
+      }
+    }, 2200);
+  } else {
+    incrementAttempt(time);
+    answersLog[q.qNum] = { correct: false, userAns, correctAns, question: q.question };
+    playTone(220, 300);
+    if(attemptCount[time] >= 2){
+      // بعد محاولتين خاطئتين، اعرض الإجابة
+      showFeedback('error', `لا تقلق ${studentName ? 'يا '+studentName : ''}، الإجابة الصحيحة هي: "${correctAns}" — ${q.fullExplanation}`);
+      showAfterActions(time, true);
+    } else {
+      showFeedback('error', q.errorMsg + ' — ' + ENCOURAGING_PHRASES[Math.floor(Math.random()*ENCOURAGING_PHRASES.length)]);
+      showAfterActions(time, false);
+    }
+  }
+}
+
+function incrementAttempt(time){
+  attemptCount[time] = (attemptCount[time] || 0) + 1;
+}
+
+function showFeedback(type, msg){
+  const fb = document.getElementById('feedback');
+  if(!fb) return;
+  fb.className = 'feedback ' + type;
+  fb.textContent = msg;
+  fb.style.display = 'block';
+}
+
+function showAfterActions(time, forceContinue){
+  const q = QUESTIONS[time];
+  const wrap = document.getElementById('modalAfterActions');
+  if(forceContinue){
+    wrap.innerHTML = `<button class="btn btn-blue" onclick="forceContinue(${time})">▶️ متابعة الفيديو</button>`;
+  } else {
+    wrap.innerHTML = `
+      <button class="btn btn-secondary" onclick="retryQuestion(${time})">🔄 أعد المحاولة</button>
+      <button class="btn btn-blue" onclick="reviewSection(${time})">📺 راجع المقطع</button>
+    `;
+  }
+}
+
+function retryQuestion(time){
+  // حذف الإجابة الأخيرة وإعادة عرض السؤال
+  showQuestion(time);
+}
+
+function reviewSection(time){
+  const q = QUESTIONS[time];
+  closeModal();
+  // إعادة الفيديو إلى نقطة المراجعة
+  asked[time] = false; // لكي يعود السؤال للظهور
+  if(player){
+    player.seekTo(q.reviewStart, true);
+    player.playVideo();
+  }
+}
+
+function forceContinue(time){
+  // الإجابة بالخطأ نهائياً وحفظها
+  closeModal();
+  if(player && !videoEnded){
+    player.playVideo();
+  }
+  if(time === 195){
+    setTimeout(checkAllAnswered, 3000);
+  }
+}
+
+function closeModal(){
+  document.getElementById('questionModal').classList.remove('active');
+}
+
+function updateStats(){
+  document.getElementById('pointsCounter').textContent = points;
+  document.getElementById('correctCounter').textContent = correctCount;
+  // حفظ في localStorage
+  localStorage.setItem('chemEqProgress', JSON.stringify({points, correctCount, answersLog}));
+}
+
+/* ============================================================
+   التنبيهات والأصوات
+   ============================================================ */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// توليد نغمات بـ Web Audio API
+let audioCtx = null;
+function playTone(freq, duration){
+  try{
+    if(!audioCtx){
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.value = freq;
+    osc.type = freq > 300 ? 'sine' : 'triangle';
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration/1000);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration/1000);
+  }catch(e){
+    // تجاهل أخطاء الصوت
+  }
+}
+
+/* ============================================================
+   إنهاء الفيديو وعرض النتائج
+   ============================================================ */
+function checkAllAnswered(){
+  // إن أُجيب على كل الأسئلة أو طُرحت كلّها، اذهب إلى النتائج
+  const allAsked = TRIGGER_TIMES.every(t => asked[t]);
+  if(allAsked){
+    finishVideo();
+  }
+}
+
+function finishVideo(){
+  videoEnded = true;
+  if(checkInterval){ clearInterval(checkInterval); checkInterval = null; }
+  if(player) player.pauseVideo();
+  showResults();
+}
+
+function showResults(){
+  const total = 5;
+  const pct = Math.round((correctCount / total) * 100);
+  let level = '';
+  let levelClass = '';
+  if(pct >= 90){ level = 'خبير الاتزان الكيميائي 🏆🥇'; levelClass = 'expert'; }
+  else if(pct >= 70){ level = 'متمكّن من الاتزان الكيميائي 🎖️'; levelClass = 'advanced'; }
+  else if(pct >= 50){ level = 'متعلّم في طريقه للتمكّن 📚'; levelClass = 'learner'; }
+  else { level = 'تحتاج إلى مراجعة الدرس مرّة أخرى 🔄'; levelClass = 'beginner'; }
+
+  document.getElementById('finalPct').textContent = pct + '%';
+  document.getElementById('levelBadge').textContent = level;
+
+  // مخطّط دائري
+  const circumference = 2 * Math.PI * 90;
+  const offset = circumference - (pct / 100) * circumference;
+  setTimeout(() => {
+    document.getElementById('donutCircle').style.strokeDashoffset = offset;
+  }, 200);
+
+  // تفصيل الإجابات
+  const list = document.getElementById('qSummaryList');
+  list.innerHTML = '';
+  for(let i = 1; i <= 5; i++){
+    const a = answersLog[i];
+    if(!a){
+      list.innerHTML += `
+        <div class="q-item wrong">
+          <div class="q-icon">⚠️</div>
+          <div class="q-text">السؤال ${i}: لم تتمّ الإجابة عليه</div>
+        </div>`;
+      continue;
+    }
+    list.innerHTML += `
+      <div class="q-item ${a.correct ? 'correct' : 'wrong'}">
+        <div class="q-icon">${a.correct ? '✅' : '❌'}</div>
+        <div class="q-text">
+          السؤال ${i}: ${a.question}
+          <small>إجابتك: ${a.userAns}${a.correct ? '' : ' — الصحيح: '+a.correctAns}</small>
+        </div>
+      </div>`;
+  }
+
+  // الشهادة
+  document.getElementById('certName').textContent = studentName;
+  document.getElementById('certPct').textContent = pct + '%';
+  document.getElementById('certLevel').textContent = level.replace(/[🏆🥇🎖️📚🔄]/g,'').trim();
+  document.getElementById('certPoints').textContent = points;
+
+  // التواريخ
+  const today = new Date();
+  document.getElementById('dateGreg').textContent = today.toLocaleDateString('ar-EG', {year:'numeric', month:'long', day:'numeric'});
+  try{
+    document.getElementById('dateHijri').textContent = today.toLocaleDateString('ar-SA-u-ca-islamic', {year:'numeric', month:'long', day:'numeric'});
+  } catch(e){
+    document.getElementById('dateHijri').textContent = '—';
+  }
+
+  showScreen('resultsScreen');
+
+  // Confetti إذا 80%+
+  if(pct >= 80){
+    fireConfetti();
+  }
+}
+
+/* ============================================================
+   Confetti Animation
+   ============================================================ */
+function fireConfetti(){
+  const wrap = document.getElementById('confettiWrap');
+  wrap.classList.add('active');
+  wrap.innerHTML = '';
+  const colors = ['#00897B','#1976D2','#E64A19','#FFC107','#9C27B0','#22c55e','#ef4444'];
+  for(let i = 0; i < 80; i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100 + '%';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = (Math.random()*2) + 's';
+    c.style.animationDuration = (3 + Math.random()*2) + 's';
+    if(Math.random() > 0.5) c.style.borderRadius = '50%';
+    c.style.width = (6 + Math.random()*8) + 'px';
+    c.style.height = (10 + Math.random()*8) + 'px';
+    wrap.appendChild(c);
+  }
+  setTimeout(() => wrap.classList.remove('active'), 6000);
+}
+
+/* ============================================================
+   إعادة المحاولة
+   ============================================================ */
+function restart(){
+  if(!confirm('هل تريد فعلاً إعادة المحاولة من البداية؟')) return;
+  points = 0;
+  correctCount = 0;
+  asked = {};
+  answered = {};
+  attemptCount = {};
+  answersLog = [];
+  videoEnded = false;
+  localStorage.removeItem('chemEqProgress');
+  document.getElementById('pointsCounter').textContent = '0';
+  document.getElementById('correctCounter').textContent = '0';
+  document.getElementById('progressFill').style.width = '0%';
+  document.querySelectorAll('.q-marker').forEach(m => m.classList.remove('answered'));
+  document.getElementById('donutCircle').style.strokeDashoffset = '565.48';
+  if(player){
+    player.seekTo(0, true);
+    player.pauseVideo();
+  }
+  if(checkInterval) clearInterval(checkInterval);
+  checkInterval = setInterval(checkVideoTime, 250);
+  showScreen('videoScreen');
+}
+</script>
+</body>
+</html>
